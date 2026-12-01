@@ -1,2 +1,4 @@
-# ZTH_Learnings
-ML and AI learnings following Andrej Karpathy's Zero to Hero
+# Grad Engine and ML Learning
+
+This is a playground for learning my ways through Machine Learning topics.
+
