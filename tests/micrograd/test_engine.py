@@ -1,46 +1,12 @@
-"""Step-by-step checks for the micrograd engine.
+"""Step-by-step checks for micrograd.engine (Steps 1-9).
 
-Run from inside micrograd/:
-    python3 test_engine.py
-
-Each step prints its goal, then one line per check:
-    ✓ <expression>    = <actual>    (expected <expected>)
-Any wrong value raises an AssertionError and stops the run.
+Run from the repo root:
+    uv run pytest tests/micrograd/test_engine.py
 """
-import math
-
-from engine import Value
+from checks import section, check
+from micrograd.engine import Value
 
 H = 0.0001  # nudge size for numerical gradient checks
-checks_passed = 0
-
-
-# ---------------------------------------------------------------- helpers
-
-
-def section(step, title, goal):
-    print()
-    print("=" * 72)
-    print(f"Step {step}: {title}")
-    print(f"Goal: {goal}")
-    print("-" * 72)
-
-
-def fmt(value):
-    return f"{value:.6g}" if isinstance(value, float) else repr(value)
-
-
-def check(expr, actual, expected, tol=1e-9):
-    """Print one aligned result line and assert it matches."""
-    global checks_passed
-    if isinstance(expected, (int, float)) and isinstance(actual, (int, float)):
-        ok = math.isclose(actual, expected, abs_tol=tol)
-    else:
-        ok = actual == expected
-    mark = "✓" if ok else "✗"
-    print(f"  {mark} {expr:<34} = {fmt(actual):<26} (expected {fmt(expected)})")
-    assert ok, f"{expr}: got {actual!r}, expected {expected!r}"
-    checks_passed += 1
 
 
 def prev_data(v):
@@ -186,18 +152,3 @@ def test_step9_neg_sub_pow():
     loss.backward()
     check("loss = (pred - target)**2", loss.data, 4.0)
     check("pred.grad  (2·(pred - target))", pred.grad, -4.0)
-
-
-if __name__ == "__main__":
-    test_step1_value()
-    test_step2_add_mul()
-    test_step3_graph()
-    test_step4_numerical_gradients()
-    test_step5_manual_backward()
-    test_step6_backward()
-    test_step7_plain_numbers()
-    test_step8_tanh()
-    test_step9_neg_sub_pow()
-    print()
-    print("=" * 72)
-    print(f"All {checks_passed} checks passed.")

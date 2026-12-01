@@ -1,21 +1,19 @@
 """Step-by-step checks for training (Step 11).
 
-Run from inside micrograd/:
-    python3 test_train.py
+Run from the repo root:
+    uv run pytest tests/micrograd/test_train.py
 
-Expected API (to be written):
+API under test:
     nn.py     MLP.zero_grad()                      set every parameter's grad to 0
     train.py  mse_loss(preds, targets) -> Value    sum of (pred - target)**2
     train.py  train(model, xs, ys, steps, lr)      gradient descent loop,
                                                    returns a list of float losses,
                                                    one per step (before that step's update)
 """
-import random
-
-import test_engine
-from test_engine import section, check
-from engine import Value
-from nn import MLP
+from checks import section, check
+from micrograd.engine import Value
+from micrograd.nn import MLP
+from micrograd.train import mse_loss, train
 
 # Tiny dataset: 4 examples, 3 inputs each, target is +1 or -1.
 XS = [
@@ -27,18 +25,8 @@ XS = [
 YS = [1.0, -1.0, -1.0, 1.0]
 
 
-def import_train():
-    try:
-        from train import mse_loss, train
-    except ImportError:
-        check("train.py has mse_loss and train", False, True)
-    return mse_loss, train
-
-
 def test_step11a_loss():
     section("11a", "Loss", "one number that says how wrong the predictions are")
-    mse_loss, _ = import_train()
-
     p1, p2 = Value(0.5), Value(-0.5)
     loss = mse_loss([p1, p2], [1.0, -1.0])
     check("mse_loss returns a Value", isinstance(loss, Value), True)
@@ -66,8 +54,6 @@ def test_step11b_zero_grad():
 
 def test_step11c_train():
     section("11c", "Training loop", "forward → loss → zero_grad → backward → update")
-    _, train = import_train()
-
     print("  -- one small step must lower the loss --")
     mlp = MLP(3, [4, 4, 1])
     before = [p.data for p in mlp.parameters()]
@@ -88,12 +74,3 @@ def test_step11c_train():
     preds = [mlp(x).data for x in XS]
     for x, y, p in zip(XS, YS, preds):
         check(f"pred for {x} ≈ {y:+.0f}", p, y, tol=0.2)
-
-if __name__ == "__main__":
-    random.seed(42)  # same random weights every run
-    test_step11a_loss()
-    test_step11b_zero_grad()
-    test_step11c_train()
-    print()
-    print("=" * 72)
-    print(f"All {test_engine.checks_passed} checks passed.")

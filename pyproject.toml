@@ -1,0 +1,27 @@
+[project]
+name = "zth-learnings"
+version = "0.1.0"
+description = "ML and AI learnings following Andrej Karpathy's Zero to Hero"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+# One entry per package under src/. Add "src/makemore" here when it exists.
+packages = ["src/micrograd"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]  # so tests can `from checks import ...`
+# importlib: same-named test files in different folders (e.g. two test_train.py) don't clash
+# -s: show the ✓ check lines instead of hiding printed output
+addopts = ["--import-mode=importlib", "-s"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

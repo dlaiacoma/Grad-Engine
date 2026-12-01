@@ -1,30 +1,18 @@
-"""Step-by-step checks for nn.py (Neuron, Layer, ...).
+"""Step-by-step checks for micrograd.nn (Step 10: Neuron, Layer, MLP).
 
-Run from inside micrograd/:
-    python3 test_nn.py
+Run from the repo root:
+    uv run pytest tests/micrograd/test_nn.py
 
 Weights are random, so most checks test shapes and ranges, not exact
 values. Where exact values matter, the test sets the weights by hand.
 """
-import random
-
-import test_engine
-from test_engine import section, check
-from engine import Value
-from nn import Neuron, Layer
+from checks import section, check, raises
+from micrograd.engine import Value
+from micrograd.nn import Neuron, Layer, MLP
 
 
 def all_values(items):
     return all(isinstance(p, Value) for p in items)
-
-
-def raises(error, fn, *args):
-    """True if calling fn(*args) raises the given error type."""
-    try:
-        fn(*args)
-    except error:
-        return True
-    return False
 
 
 def test_step10a_neuron():
@@ -85,11 +73,6 @@ def test_step10b_layer():
 
 def test_step10c_mlp():
     section("10c", "MLP", "layers chained: each layer's outputs feed the next")
-    try:
-        from nn import MLP
-    except ImportError:
-        check("MLP class exists in nn.py", False, True)
-
     mlp = MLP(3, [4, 4, 1])
     check("len(mlp.layers)  for [4, 4, 1]", len(mlp.layers), 3)
     check("neurons per layer", [len(l.neurons) for l in mlp.layers], [4, 4, 1])
@@ -122,13 +105,3 @@ def test_step10c_mlp():
 
     print("  -- wrong input size still fails loudly --")
     check("MLP(3, [4, 1]) given 2 inputs raises", raises(AssertionError, MLP(3, [4, 1]), [1.0, 2.0]), True)
-
-
-if __name__ == "__main__":
-    random.seed(42)  # same random weights every run
-    test_step10a_neuron()
-    test_step10b_layer()
-    test_step10c_mlp()
-    print()
-    print("=" * 72)
-    print(f"All {test_engine.checks_passed} checks passed.")
