@@ -17,6 +17,7 @@ checks_passed = 0
 
 # ---------------------------------------------------------------- helpers
 
+
 def section(step, title, goal):
     print()
     print("=" * 72)
@@ -48,6 +49,7 @@ def prev_data(v):
 
 
 # ---------------------------------------------------------------- steps
+
 
 def test_step1_value():
     section(1, "Value wraps a number", "store data and print nicely")

@@ -1,8 +1,9 @@
 import math
 
+
 class Value:
 
-    def __init__(self,data, _children=(), _op=''):
+    def __init__(self, data, _children=(), _op=''):
         self.data = data
         self._prev = set(_children)
         self._op = _op
@@ -15,7 +16,7 @@ class Value:
     def __add__(self, other):
         other = other if isinstance(other, Value) else Value(other)
         out = Value(self.data + other.data, (self, other), '+')
-        def _backward(): 
+        def _backward():
             self.grad += out.grad
             other.grad += out.grad
         out._backward = _backward
@@ -66,7 +67,7 @@ class Value:
             self.grad += (1 - t**2) * out.grad
         out._backward = _backward
         return out
-    
+
     def backward(self):
         topo = []
         visited = set()
@@ -80,4 +81,3 @@ class Value:
         self.grad = 1.0
         for node in reversed(topo):
             node._backward()
-
